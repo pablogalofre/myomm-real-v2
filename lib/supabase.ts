@@ -1,14 +1,26 @@
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseUrl =
+  process.env.NEXT_PUBLIC_SUPABASE_URL ||
+  process.env.SUPABASE_URL ||
+  "";
+
+const supabaseKey =
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  process.env.SUPABASE_ANON_KEY ||
+  "";
 
 if (!supabaseUrl) {
-  throw new Error("Falta NEXT_PUBLIC_SUPABASE_URL en .env.local");
+  throw new Error(
+    "Missing Supabase URL. Define NEXT_PUBLIC_SUPABASE_URL in your environment variables."
+  );
 }
 
-if (!supabaseAnonKey) {
-  throw new Error("Falta NEXT_PUBLIC_SUPABASE_ANON_KEY en .env.local");
+if (!supabaseKey) {
+  throw new Error(
+    "Missing Supabase key. Define NEXT_PUBLIC_SUPABASE_ANON_KEY in your environment variables."
+  );
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const supabase = createClient(supabaseUrl, supabaseKey);
