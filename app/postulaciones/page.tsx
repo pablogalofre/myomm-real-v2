@@ -1,170 +1,184 @@
-import Link from "next/link";
-import { supabase } from "@/lib/supabase";
+"use client";
 
-type Property = {
-  id: string;
-  owner_name: string | null;
-  owner_email: string | null;
-  owner_phone: string | null;
-  name: string | null;
-  city: string | null;
-  country: string | null;
-  address: string | null;
-  property_type: string | null;
-  status: string | null;
-  tier: string | null;
-  created_at: string;
-};
+import { useState } from "react";
 
-export default async function PostulacionesPage() {
-  const { data, error } = await supabase
-    .from("properties")
-    .select("*")
-    .in("status", ["pending_review", "rejected", "active"])
-    .order("created_at", { ascending: false });
+export default function PostulacionesPage() {
+  const [sent, setSent] = useState(false);
 
-  const rows = (data ?? []) as Property[];
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSent(true);
+  }
 
   return (
     <main
       style={{
-        minHeight: "100vh",
-        background: "#f7f7fb",
-        fontFamily: "Arial, sans-serif",
-        color: "#111827",
-        padding: "32px 24px 60px",
+        maxWidth: "900px",
+        margin: "0 auto",
+        padding: "40px 20px",
       }}
     >
-      <div style={{ maxWidth: "1280px", margin: "0 auto" }}>
-        <div
+      <section
+        style={{
+          marginBottom: "30px",
+          textAlign: "center",
+        }}
+      >
+        <h1
           style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: "24px",
-            gap: "16px",
-            flexWrap: "wrap",
+            fontSize: "40px",
+            fontWeight: 800,
+            marginBottom: "12px",
           }}
         >
-          <div>
-            <h1 style={{ margin: 0 }}>Postulaciones de propiedades</h1>
-            <p style={{ color: "#6b7280", marginTop: "8px" }}>
-              Bandeja interna para revisión del comité curador de MyOMM.
-            </p>
-          </div>
+          Postula tu propiedad a MyOMM
+        </h1>
 
-          <Link
-            href="/"
-            style={{
-              textDecoration: "none",
-              background: "#111827",
-              color: "white",
-              padding: "12px 16px",
-              borderRadius: "12px",
-              fontWeight: 700,
-            }}
-          >
-            Volver al inicio
-          </Link>
-        </div>
+        <p
+          style={{
+            maxWidth: "700px",
+            margin: "0 auto",
+            color: "#6b7280",
+            fontSize: "18px",
+          }}
+        >
+          Si tienes una propiedad que encaja con el estándar MyOMM, déjanos tus
+          datos y te contactaremos para revisar su potencial dentro del
+          ecosistema.
+        </p>
+      </section>
 
-        {error && (
+      <section
+        style={{
+          background: "white",
+          border: "1px solid #e5e7eb",
+          borderRadius: "18px",
+          padding: "24px",
+        }}
+      >
+        {sent ? (
           <div
             style={{
-              background: "#fee2e2",
-              color: "#991b1b",
-              border: "1px solid #fecaca",
-              borderRadius: "16px",
-              padding: "16px",
-              marginBottom: "20px",
+              padding: "20px",
+              borderRadius: "14px",
+              background: "#ecfdf5",
+              border: "1px solid #a7f3d0",
+              color: "#065f46",
+              fontWeight: 600,
             }}
           >
-            Error cargando postulaciones: {error.message}
+            Gracias. Recibimos tu postulación y te contactaremos pronto.
           </div>
-        )}
-
-        <div
-          style={{
-            background: "white",
-            borderRadius: "20px",
-            border: "1px solid #e5e7eb",
-            overflowX: "auto",
-          }}
-        >
-          <table
+        ) : (
+          <form
+            onSubmit={handleSubmit}
             style={{
-              width: "100%",
-              borderCollapse: "collapse",
-              minWidth: "1200px",
+              display: "grid",
+              gap: "16px",
             }}
           >
-            <thead>
-              <tr style={{ background: "#f9fafb", textAlign: "left" }}>
-                <th style={thStyle}>Fecha</th>
-                <th style={thStyle}>Propiedad</th>
-                <th style={thStyle}>Ciudad</th>
-                <th style={thStyle}>Propietario</th>
-                <th style={thStyle}>Email</th>
-                <th style={thStyle}>Teléfono</th>
-                <th style={thStyle}>Estado</th>
-                <th style={thStyle}>Ver</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.length === 0 ? (
-                <tr>
-                  <td style={tdStyle} colSpan={8}>
-                    No hay postulaciones todavía.
-                  </td>
-                </tr>
-              ) : (
-                rows.map((row) => (
-                  <tr key={row.id}>
-                    <td style={tdStyle}>
-                      {new Date(row.created_at).toLocaleString("es-CO")}
-                    </td>
-                    <td style={tdStyle}>{row.name}</td>
-                    <td style={tdStyle}>{row.city}</td>
-                    <td style={tdStyle}>{row.owner_name || "-"}</td>
-                    <td style={tdStyle}>{row.owner_email || "-"}</td>
-                    <td style={tdStyle}>{row.owner_phone || "-"}</td>
-                    <td style={tdStyle}>{row.status || "-"}</td>
-                    <td style={tdStyle}>
-                      <Link
-                        href={`/postulaciones/${row.id}`}
-                        style={{
-                          textDecoration: "none",
-                          background: "#111827",
-                          color: "white",
-                          padding: "8px 12px",
-                          borderRadius: "10px",
-                          fontWeight: 700,
-                        }}
-                      >
-                        Revisar
-                      </Link>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+            <div style={grid2}>
+              <Field label="Nombre completo" placeholder="Tu nombre" />
+              <Field label="Email" placeholder="tu@email.com" type="email" />
+            </div>
+
+            <div style={grid2}>
+              <Field label="Teléfono" placeholder="Tu teléfono" />
+              <Field label="Ciudad" placeholder="Ciudad de la propiedad" />
+            </div>
+
+            <div style={grid2}>
+              <Field label="Nombre de la propiedad" placeholder="Ej. Casa Mar" />
+              <Field label="Ubicación" placeholder="Ej. Cartagena, Colombia" />
+            </div>
+
+            <div style={grid2}>
+              <Field label="Número de habitaciones" placeholder="Ej. 5" />
+              <Field label="Capacidad de huéspedes" placeholder="Ej. 12" />
+            </div>
+
+            <label style={labelStyle}>
+              <span>Cuéntanos sobre la propiedad</span>
+              <textarea
+                placeholder="Describe la casa, amenidades, vista, servicios, ubicación y cualquier detalle importante."
+                required
+                style={textareaStyle}
+              />
+            </label>
+
+            <label style={labelStyle}>
+              <span>¿Por qué crees que encaja en MyOMM?</span>
+              <textarea
+                placeholder="Cuéntanos por qué esta propiedad debería entrar al ecosistema."
+                required
+                style={textareaStyle}
+              />
+            </label>
+
+            <button type="submit" style={buttonPrimary}>
+              Enviar postulación
+            </button>
+          </form>
+        )}
+      </section>
     </main>
   );
 }
 
-const thStyle: React.CSSProperties = {
-  padding: "14px 16px",
-  borderBottom: "1px solid #e5e7eb",
-  fontSize: "13px",
-  color: "#374151",
+function Field({
+  label,
+  placeholder,
+  type = "text",
+}: {
+  label: string;
+  placeholder: string;
+  type?: string;
+}) {
+  return (
+    <label style={labelStyle}>
+      <span>{label}</span>
+      <input type={type} placeholder={placeholder} required style={inputStyle} />
+    </label>
+  );
+}
+
+const grid2: React.CSSProperties = {
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+  gap: "16px",
 };
 
-const tdStyle: React.CSSProperties = {
+const labelStyle: React.CSSProperties = {
+  display: "grid",
+  gap: "8px",
+  fontWeight: 600,
+  color: "#111827",
+};
+
+const inputStyle: React.CSSProperties = {
+  padding: "14px",
+  borderRadius: "12px",
+  border: "1px solid #d1d5db",
+  fontSize: "15px",
+  outline: "none",
+};
+
+const textareaStyle: React.CSSProperties = {
+  minHeight: "130px",
+  padding: "14px",
+  borderRadius: "12px",
+  border: "1px solid #d1d5db",
+  fontSize: "15px",
+  outline: "none",
+  resize: "vertical",
+};
+
+const buttonPrimary: React.CSSProperties = {
+  background: "#111827",
+  color: "white",
   padding: "14px 16px",
-  borderBottom: "1px solid #f1f5f9",
-  fontSize: "14px",
-  verticalAlign: "top",
+  borderRadius: "12px",
+  fontWeight: 700,
+  border: "none",
+  cursor: "pointer",
 };
