@@ -1,459 +1,257 @@
+"use client";
+
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
 
-type PropertyImage = {
-  property_id: string;
-  image_url: string;
-  sort_order: number | null;
-};
-
-function getTierBadgeStyles(tier: string | null) {
-  if (tier === "Oro") {
-    return {
-      background: "#fef3c7",
-      color: "#92400e",
-      border: "1px solid #fcd34d",
-    };
-  }
-
-  if (tier === "Plata") {
-    return {
-      background: "#f3f4f6",
-      color: "#374151",
-      border: "1px solid #d1d5db",
-    };
-  }
-
-  return {
-    background: "#fce7f3",
-    color: "#9d174d",
-    border: "1px solid #f9a8d4",
-  };
-}
-
-function getMembershipText(tier: string | null) {
-  if (tier === "Oro") return "Membresía Oro";
-  if (tier === "Plata") return "Membresía Plata";
-  return "Membresía Bronce";
-}
-
-export default async function Home() {
-  const [{ data: properties, error }, { data: images }] = await Promise.all([
-    supabase
-      .from("properties")
-      .select("*")
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("property_images")
-      .select("property_id, image_url, sort_order")
-      .order("sort_order", { ascending: true }),
-  ]);
-
-  const imageMap: Record<string, string> = {};
-
-  (images as PropertyImage[] | null)?.forEach((img) => {
-    if (!imageMap[img.property_id]) {
-      imageMap[img.property_id] = img.image_url;
-    }
-  });
-
-  const totalProperties = properties?.length ?? 0;
-  const activeProperties =
-    properties?.filter((p) => p.status === "active").length ?? 0;
-
+export default function HomePage() {
   return (
     <main
       style={{
-        minHeight: "100vh",
-        background: "#f6f7fb",
-        fontFamily: "Arial, sans-serif",
-        color: "#111827",
+        maxWidth: "1180px",
+        margin: "0 auto",
+        padding: "40px 20px",
       }}
     >
-      <div
+      {/* HERO */}
+      <section
         style={{
-          maxWidth: "1280px",
-          margin: "0 auto",
-          padding: "32px 24px 60px",
+          textAlign: "center",
+          marginBottom: "60px",
         }}
       >
-        <section
+        <h1
           style={{
-            background: "linear-gradient(135deg, #111827 0%, #1f2937 100%)",
-            color: "white",
-            borderRadius: "28px",
-            padding: "42px",
-            marginBottom: "28px",
-            display: "grid",
-            gridTemplateColumns: "1.5fr 1fr",
-            gap: "24px",
-            alignItems: "center",
+            fontSize: "42px",
+            fontWeight: 800,
+            marginBottom: "16px",
           }}
         >
-          <div>
-            <div
-              style={{
-                fontSize: "13px",
-                letterSpacing: "0.08em",
-                textTransform: "uppercase",
-                color: "#cbd5e1",
-                marginBottom: "12px",
-              }}
-            >
-              MYOMM CLUB
-            </div>
+          Un ecosistema curado de propiedades y membresías premium
+        </h1>
 
-            <h1
-              style={{
-                margin: 0,
-                fontSize: "52px",
-                lineHeight: 1.05,
-                maxWidth: "700px",
-              }}
-            >
-              Un ecosistema curado de propiedades y membresías premium
-            </h1>
+        <p
+          style={{
+            fontSize: "18px",
+            color: "#6b7280",
+            maxWidth: "600px",
+            margin: "0 auto 30px",
+          }}
+        >
+          Accede a múltiples casas de lujo con una sola membresía o monetiza tu
+          propiedad dentro del ecosistema MyOMM.
+        </p>
 
-            <p
-              style={{
-                margin: "16px 0 0",
-                color: "#cbd5e1",
-                fontSize: "18px",
-                lineHeight: 1.5,
-                maxWidth: "700px",
-              }}
-            >
-              Solo las propiedades aprobadas por MyOMM forman parte del catálogo
-              público, pero aquí puedes seguir viendo el inventario mientras
-              ajustamos el flujo interno.
-            </p>
+        <div
+          style={{
+            display: "flex",
+            gap: "12px",
+            justifyContent: "center",
+            flexWrap: "wrap",
+          }}
+        >
+          <Link href="/membresias" style={buttonPrimary}>
+            Ver membresías
+          </Link>
 
-            <div
-              style={{
-                display: "flex",
-                gap: "12px",
-                flexWrap: "wrap",
-                marginTop: "24px",
-              }}
-            >
-              <Link href="/create" style={whiteButton}>
-                + Postular propiedad
-              </Link>
+          <Link href="/postulaciones" style={buttonSecondary}>
+            Postular mi propiedad
+          </Link>
+        </div>
+      </section>
 
-              <Link href="/membresias" style={ghostButton}>
-                Ver membresías
-              </Link>
-            </div>
-          </div>
-
-          <div
-            style={{
-              background: "rgba(255,255,255,0.06)",
-              border: "1px solid rgba(255,255,255,0.08)",
-              borderRadius: "22px",
-              padding: "24px",
-              display: "grid",
-              gap: "16px",
-            }}
-          >
-            <div>
-              <div style={{ color: "#94a3b8", fontSize: "13px" }}>
-                Propiedades registradas
-              </div>
-              <div style={{ fontSize: "36px", fontWeight: 800, marginTop: "6px" }}>
-                {totalProperties}
-              </div>
-            </div>
-
-            <div>
-              <div style={{ color: "#94a3b8", fontSize: "13px" }}>
-                Propiedades activas
-              </div>
-              <div style={{ fontSize: "28px", fontWeight: 800, marginTop: "6px" }}>
-                {activeProperties}
-              </div>
-            </div>
-
-            <div>
-              <div style={{ color: "#94a3b8", fontSize: "13px" }}>
-                Niveles disponibles
-              </div>
-              <div style={{ fontSize: "18px", fontWeight: 700, marginTop: "6px" }}>
-                Oro · Plata · Bronce
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {error && (
-          <div
-            style={{
-              background: "#fee2e2",
-              color: "#991b1b",
-              border: "1px solid #fecaca",
-              borderRadius: "16px",
-              padding: "16px 18px",
-              marginBottom: "24px",
-            }}
-          >
-            Error cargando propiedades: {error.message}
-          </div>
-        )}
-
-        <section style={{ marginBottom: "18px" }}>
-          <h2 style={{ margin: 0, fontSize: "34px" }}>Propiedades</h2>
-          <p style={{ margin: "8px 0 0", color: "#6b7280", fontSize: "17px" }}>
-            Vista general del portafolio MyOMM.
+      {/* BLOQUES PRINCIPALES */}
+      <section
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+          gap: "20px",
+          marginBottom: "60px",
+        }}
+      >
+        <div style={card}>
+          <h3 style={cardTitle}>Para miembros</h3>
+          <p style={cardText}>
+            Accede a una red de propiedades premium, reserva tus fechas y vive
+            experiencias únicas sin complicaciones.
           </p>
-        </section>
 
-        {!properties || properties.length === 0 ? (
-          <div
-            style={{
-              background: "white",
-              border: "1px solid #e5e7eb",
-              borderRadius: "24px",
-              padding: "40px",
-              textAlign: "center",
-              color: "#6b7280",
-            }}
-          >
-            Aún no hay propiedades registradas.
+          <Link href="/membresias" style={buttonPrimary}>
+            Explorar membresías
+          </Link>
+        </div>
+
+        <div style={card}>
+          <h3 style={cardTitle}>Para propietarios</h3>
+          <p style={cardText}>
+            Monetiza tu propiedad dentro del ecosistema MyOMM y accede a otras
+            casas del mismo nivel.
+          </p>
+
+          <Link href="/postulaciones" style={buttonPrimary}>
+            Postular propiedad
+          </Link>
+        </div>
+
+        <div style={card}>
+          <h3 style={cardTitle}>Explorar propiedades</h3>
+          <p style={cardText}>
+            Descubre las propiedades disponibles dentro del ecosistema curado de
+            MyOMM.
+          </p>
+
+          <Link href="/properties" style={buttonPrimary}>
+            Ver propiedades
+          </Link>
+        </div>
+      </section>
+
+      {/* CÓMO FUNCIONA */}
+      <section
+        style={{
+          marginBottom: "60px",
+        }}
+      >
+        <h2
+          style={{
+            fontSize: "28px",
+            fontWeight: 700,
+            marginBottom: "30px",
+            textAlign: "center",
+          }}
+        >
+          Cómo funciona
+        </h2>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+            gap: "20px",
+          }}
+        >
+          <div style={card}>
+            <h4 style={stepTitle}>1. Te haces miembro</h4>
+            <p style={cardText}>
+              Pagas una membresía mensual y accedes a todo el ecosistema.
+            </p>
           </div>
-        ) : (
-          <section
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
-              gap: "24px",
-            }}
-          >
-            {properties.map((p) => {
-              const cover = imageMap[p.id];
-              const tierStyles = getTierBadgeStyles(p.tier);
 
-              return (
-                <Link
-                  key={p.id}
-                  href={`/properties/${p.id}`}
-                  style={{ textDecoration: "none", color: "inherit" }}
-                >
-                  <article
-                    style={{
-                      background: "white",
-                      border: "1px solid #e5e7eb",
-                      borderRadius: "24px",
-                      overflow: "hidden",
-                      boxShadow: "0 10px 30px rgba(15,23,42,0.05)",
-                    }}
-                  >
-                    {cover ? (
-                      <img
-                        src={cover}
-                        alt={p.name}
-                        style={{
-                          width: "100%",
-                          height: "230px",
-                          objectFit: "cover",
-                          display: "block",
-                        }}
-                      />
-                    ) : (
-                      <div
-                        style={{
-                          height: "230px",
-                          background:
-                            "linear-gradient(135deg, #dbeafe 0%, #e9d5ff 100%)",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          color: "#334155",
-                          fontWeight: 700,
-                          fontSize: "24px",
-                        }}
-                      >
-                        {p.name}
-                      </div>
-                    )}
+          <div style={card}>
+            <h4 style={stepTitle}>2. Reservas tus fechas</h4>
+            <p style={cardText}>
+              Eliges tus estadías según disponibilidad (hasta 44 noches al año).
+            </p>
+          </div>
 
-                    <div style={{ padding: "22px" }}>
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "start",
-                          gap: "12px",
-                          marginBottom: "12px",
-                        }}
-                      >
-                        <div>
-                          <h3 style={{ margin: 0, fontSize: "34px", lineHeight: 1.05 }}>
-                            {p.name}
-                          </h3>
-                          <p
-                            style={{
-                              margin: "8px 0 0",
-                              color: "#6b7280",
-                              fontSize: "17px",
-                            }}
-                          >
-                            {p.city}, {p.country}
-                          </p>
-                        </div>
+          <div style={card}>
+            <h4 style={stepTitle}>3. Disfrutas</h4>
+            <p style={cardText}>
+              Vive experiencias únicas en diferentes propiedades premium.
+            </p>
+          </div>
+        </div>
+      </section>
 
-                        <span
-                          style={{
-                            background:
-                              p.status === "active" ? "#dcfce7" : "#fef3c7",
-                            color:
-                              p.status === "active" ? "#166534" : "#92400e",
-                            padding: "7px 10px",
-                            borderRadius: "999px",
-                            fontSize: "12px",
-                            fontWeight: 700,
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          {p.status || "draft"}
-                        </span>
-                      </div>
+      {/* CTA FINAL */}
+      <section
+        style={{
+          textAlign: "center",
+          padding: "40px",
+          background: "#111827",
+          color: "white",
+          borderRadius: "16px",
+        }}
+      >
+        <h2 style={{ fontSize: "28px", marginBottom: "16px" }}>
+          Empieza hoy con MyOMM
+        </h2>
 
-                      <div
-                        style={{
-                          display: "flex",
-                          gap: "10px",
-                          flexWrap: "wrap",
-                          marginBottom: "16px",
-                        }}
-                      >
-                        <span
-                          style={{
-                            ...tierStyles,
-                            padding: "7px 12px",
-                            borderRadius: "999px",
-                            fontSize: "12px",
-                            fontWeight: 700,
-                          }}
-                        >
-                          {getMembershipText(p.tier)}
-                        </span>
+        <p style={{ marginBottom: "20px", color: "#d1d5db" }}>
+          Únete como miembro o postula tu propiedad para hacer parte del
+          ecosistema.
+        </p>
 
-                        <span
-                          style={{
-                            background: "#f3f4f6",
-                            color: "#374151",
-                            border: "1px solid #e5e7eb",
-                            padding: "7px 12px",
-                            borderRadius: "999px",
-                            fontSize: "12px",
-                            fontWeight: 700,
-                          }}
-                        >
-                          {p.property_type || "Casa"}
-                        </span>
-                      </div>
+        <div
+          style={{
+            display: "flex",
+            gap: "10px",
+            justifyContent: "center",
+            flexWrap: "wrap",
+          }}
+        >
+          <Link href="/membresias" style={buttonWhite}>
+            Ver membresías
+          </Link>
 
-                      <div
-                        style={{
-                          display: "grid",
-                          gridTemplateColumns: "1fr 1fr",
-                          gap: "14px",
-                          marginBottom: "18px",
-                        }}
-                      >
-                        <InfoBox label="Nivel" value={p.tier || "Sin definir"} />
-                        <InfoBox
-                          label="Ubicación"
-                          value={p.address || "Sin dirección"}
-                        />
-                      </div>
-
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          gap: "12px",
-                          flexWrap: "wrap",
-                        }}
-                      >
-                        <div style={{ color: "#6b7280", fontSize: "14px" }}>
-                          Ver detalle completo
-                        </div>
-
-                        <span
-                          style={{
-                            background: "#111827",
-                            color: "white",
-                            padding: "10px 14px",
-                            borderRadius: "12px",
-                            fontWeight: 700,
-                            fontSize: "14px",
-                          }}
-                        >
-                          Entrar
-                        </span>
-                      </div>
-                    </div>
-                  </article>
-                </Link>
-              );
-            })}
-          </section>
-        )}
-      </div>
+          <Link href="/postulaciones" style={buttonOutlineWhite}>
+            Postular propiedad
+          </Link>
+        </div>
+      </section>
     </main>
   );
 }
 
-function InfoBox({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
-  return (
-    <div
-      style={{
-        background: "#f9fafb",
-        border: "1px solid #eef2f7",
-        borderRadius: "16px",
-        padding: "14px",
-      }}
-    >
-      <div style={{ color: "#6b7280", fontSize: "12px", marginBottom: "8px" }}>
-        {label}
-      </div>
-      <div
-        style={{
-          fontWeight: 700,
-          color: "#111827",
-          fontSize: "16px",
-          lineHeight: 1.3,
-        }}
-      >
-        {value}
-      </div>
-    </div>
-  );
-}
+/* ====== ESTILOS ====== */
 
-const whiteButton: React.CSSProperties = {
-  textDecoration: "none",
+const card: React.CSSProperties = {
   background: "white",
-  color: "#111827",
-  padding: "14px 18px",
-  borderRadius: "14px",
+  padding: "20px",
+  borderRadius: "16px",
+  border: "1px solid #e5e7eb",
+  display: "flex",
+  flexDirection: "column",
+  gap: "12px",
+};
+
+const cardTitle: React.CSSProperties = {
+  fontSize: "20px",
   fontWeight: 700,
 };
 
-const ghostButton: React.CSSProperties = {
+const stepTitle: React.CSSProperties = {
+  fontSize: "18px",
+  fontWeight: 700,
+};
+
+const cardText: React.CSSProperties = {
+  color: "#6b7280",
+};
+
+const buttonPrimary: React.CSSProperties = {
+  background: "#111827",
+  color: "white",
+  padding: "10px 14px",
+  borderRadius: "10px",
+  fontWeight: 700,
   textDecoration: "none",
+  textAlign: "center",
+};
+
+const buttonSecondary: React.CSSProperties = {
+  background: "white",
+  color: "#111827",
+  padding: "10px 14px",
+  borderRadius: "10px",
+  fontWeight: 700,
+  textDecoration: "none",
+  border: "1px solid #d1d5db",
+};
+
+const buttonWhite: React.CSSProperties = {
+  background: "white",
+  color: "#111827",
+  padding: "10px 14px",
+  borderRadius: "10px",
+  fontWeight: 700,
+  textDecoration: "none",
+};
+
+const buttonOutlineWhite: React.CSSProperties = {
   background: "transparent",
   color: "white",
-  padding: "14px 18px",
-  borderRadius: "14px",
+  padding: "10px 14px",
+  borderRadius: "10px",
   fontWeight: 700,
-  border: "1px solid rgba(255,255,255,0.2)",
+  textDecoration: "none",
+  border: "1px solid white",
 };
