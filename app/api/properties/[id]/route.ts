@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
+  process.env.SUPABASE_ANON_KEY!
 );
 
 export async function GET(
@@ -12,6 +12,7 @@ export async function GET(
 ) {
   const { id } = params;
 
+  // Traer propiedad
   const { data: property, error } = await supabase
     .from("properties")
     .select("*")
@@ -20,18 +21,17 @@ export async function GET(
 
   if (error) {
     console.log("ERROR PROPERTY:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json(
+      { error: error.message },
+      { status: 500 }
+    );
   }
 
-  const { data: images, error: imgError } = await supabase
+  // Traer imágenes
+  const { data: images } = await supabase
     .from("property_images")
     .select("*")
-    .eq("property_id", id)
-    .order("sort_order");
-
-  if (imgError) {
-    console.log("ERROR IMAGES:", imgError);
-  }
+    .eq("property_id", id);
 
   return NextResponse.json({
     property,
