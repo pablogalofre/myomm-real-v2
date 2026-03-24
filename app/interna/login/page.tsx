@@ -1,49 +1,57 @@
 "use client";
-export const dynamic = 'force-dynamic'
+
 import { useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 export default function InternalLoginPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const next = searchParams.get("next") || "/postulaciones";
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
 
-    const res = await fetch("/api/internal-login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ username, password }),
-    });
+    try {
+      const res = await fetch("/api/internal-login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username,
+          password,
+        }),
+      });
 
-    setLoading(false);
+      const data = await res.json();
 
-    if (!res.ok) {
-      alert("Usuario o contraseña incorrectos");
-      return;
+      if (!res.ok) {
+        alert(data?.error || "No fue posible iniciar sesión.");
+        setLoading(false);
+        return;
+      }
+
+      router.push("/postulaciones");
+      router.refresh();
+    } catch (error) {
+      console.error(error);
+      alert("Ocurrió un error iniciando sesión.");
+    } finally {
+      setLoading(false);
     }
-
-    router.push(next);
   }
 
   return (
     <main
       style={{
         minHeight: "100vh",
-        background: "#f7f7fb",
-        fontFamily: "Arial, sans-serif",
-        color: "#111827",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
+        background: "#f7f4ee",
         padding: "24px",
       }}
     >
@@ -52,73 +60,116 @@ export default function InternalLoginPage() {
           width: "100%",
           maxWidth: "460px",
           background: "white",
-          border: "1px solid #e5e7eb",
-          borderRadius: "24px",
-          padding: "28px",
-          boxShadow: "0 10px 30px rgba(15,23,42,0.05)",
+          borderRadius: "20px",
+          padding: "32px",
+          boxShadow: "0 10px 30px rgba(0,0,0,0.08)",
         }}
       >
-        <div
-          style={{
-            fontSize: "13px",
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            color: "#6b7280",
-            marginBottom: "10px",
-          }}
-        >
-          Acceso interno MyOMM
+        <div style={{ marginBottom: "24px" }}>
+          <div
+            style={{
+              fontSize: "12px",
+              letterSpacing: "0.12em",
+              textTransform: "uppercase",
+              color: "#7a7468",
+              marginBottom: "10px",
+            }}
+          >
+            Acceso interno MyOMM
+          </div>
+
+          <h1
+            style={{
+              margin: 0,
+              fontSize: "32px",
+              lineHeight: 1.1,
+              color: "#111827",
+            }}
+          >
+            Zona privada
+          </h1>
+
+          <p
+            style={{
+              marginTop: "12px",
+              color: "#6b7280",
+              fontSize: "16px",
+              lineHeight: 1.5,
+            }}
+          >
+            Ingresa con tu usuario y contraseña para acceder al panel interno de
+            revisión.
+          </p>
         </div>
 
-        <h1 style={{ marginTop: 0, marginBottom: "10px" }}>Zona privada</h1>
-        <p style={{ color: "#6b7280", lineHeight: 1.6, marginTop: 0 }}>
-          Ingresa con tu usuario y contraseña para acceder al panel interno de
-          revisión.
-        </p>
-
-        <form
-          onSubmit={handleSubmit}
-          style={{
-            display: "grid",
-            gap: "16px",
-            marginTop: "18px",
-          }}
-        >
-          <label style={{ display: "grid", gap: "8px" }}>
-            <span style={{ fontWeight: 700 }}>Usuario</span>
-            <input
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Usuario"
-              required
-              style={inputStyle}
-            />
+        <form onSubmit={handleSubmit}>
+          <label
+            style={{
+              display: "block",
+              marginBottom: "8px",
+              fontWeight: 600,
+              color: "#111827",
+            }}
+          >
+            Usuario
           </label>
+          <input
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="Usuario"
+            autoComplete="username"
+            style={{
+              width: "100%",
+              padding: "14px 16px",
+              borderRadius: "12px",
+              border: "1px solid #d1d5db",
+              marginBottom: "18px",
+              fontSize: "16px",
+              outline: "none",
+            }}
+          />
 
-          <label style={{ display: "grid", gap: "8px" }}>
-            <span style={{ fontWeight: 700 }}>Contraseña</span>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Contraseña"
-              required
-              style={inputStyle}
-            />
+          <label
+            style={{
+              display: "block",
+              marginBottom: "8px",
+              fontWeight: 600,
+              color: "#111827",
+            }}
+          >
+            Contraseña
           </label>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Contraseña"
+            autoComplete="current-password"
+            style={{
+              width: "100%",
+              padding: "14px 16px",
+              borderRadius: "12px",
+              border: "1px solid #d1d5db",
+              marginBottom: "24px",
+              fontSize: "16px",
+              outline: "none",
+            }}
+          />
 
           <button
             type="submit"
             disabled={loading}
             style={{
-              background: "#111827",
-              color: "white",
-              border: "none",
-              borderRadius: "14px",
+              width: "100%",
               padding: "14px 18px",
+              borderRadius: "14px",
+              border: "none",
+              background: "#3f4c95",
+              color: "white",
+              fontSize: "18px",
               fontWeight: 700,
-              cursor: "pointer",
-              fontSize: "15px",
+              cursor: loading ? "not-allowed" : "pointer",
               opacity: loading ? 0.7 : 1,
             }}
           >
@@ -129,12 +180,3 @@ export default function InternalLoginPage() {
     </main>
   );
 }
-
-const inputStyle: React.CSSProperties = {
-  padding: "14px",
-  border: "1px solid #d1d5db",
-  borderRadius: "12px",
-  fontSize: "15px",
-  background: "white",
-  outline: "none",
-};
