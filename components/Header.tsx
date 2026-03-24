@@ -119,7 +119,7 @@ export default function Header() {
             Inicio
           </Link>
 
-          <Link href="/properties" style={linkStyle}>
+          <Link href="/propiedades" style={linkStyle}>
             Propiedades
           </Link>
 
