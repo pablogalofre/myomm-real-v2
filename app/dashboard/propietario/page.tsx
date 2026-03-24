@@ -23,11 +23,19 @@ type Property = {
   owner_user_id: string | null;
 };
 
-const OWNER_EMAIL = "propietario@myomm.co";
+type AppUser = {
+  id: string;
+  name: string;
+  email: string;
+  is_member: boolean;
+  is_owner: boolean;
+  is_admin: boolean;
+};
 
 export default function DashboardPropietarioPage() {
   const [financials, setFinancials] = useState<Financial[]>([]);
   const [properties, setProperties] = useState<Property[]>([]);
+  const [appUser, setAppUser] = useState<AppUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -36,30 +44,46 @@ export default function DashboardPropietarioPage() {
       setLoading(true);
       setError("");
 
-      // 1) Buscar el usuario propietario por email
-      const { data: ownerUser, error: ownerError } = await supabase
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (authError || !user?.email) {
+        setError("Debes iniciar sesión.");
+        setLoading(false);
+        return;
+      }
+
+      const { data: currentUser, error: userError } = await supabase
         .from("users")
-        .select("id, email, is_owner")
-        .eq("email", OWNER_EMAIL)
+        .select("id, name, email, is_member, is_owner, is_admin")
+        .eq("email", user.email)
         .single();
 
-      if (ownerError || !ownerUser) {
-        setError("No se encontró el propietario.");
+      if (userError || !currentUser) {
+        setError("No se encontró el usuario en la base de datos.");
         setLoading(false);
         return;
       }
 
-      if (!ownerUser.is_owner) {
-        setError("El usuario encontrado no tiene rol de propietario.");
+      setAppUser(currentUser);
+
+      if (!currentUser.is_owner && !currentUser.is_admin) {
+        setError("No tienes permisos para ver este dashboard.");
         setLoading(false);
         return;
       }
 
-      // 2) Traer solo las propiedades de ese propietario
-      const { data: props, error: propsError } = await supabase
+      let propsQuery = supabase
         .from("properties")
-        .select("id, name, city, owner_user_id")
-        .eq("owner_user_id", ownerUser.id);
+        .select("id, name, city, owner_user_id");
+
+      if (!currentUser.is_admin) {
+        propsQuery = propsQuery.eq("owner_user_id", currentUser.id);
+      }
+
+      const { data: props, error: propsError } = await propsQuery;
 
       if (propsError) {
         setError("Error cargando propiedades del propietario.");
@@ -67,7 +91,6 @@ export default function DashboardPropietarioPage() {
         return;
       }
 
-      // 3) Traer los financieros
       const { data: fin, error: finError } = await supabase
         .from("property_financials")
         .select(
@@ -88,23 +111,63 @@ export default function DashboardPropietarioPage() {
     fetchData();
   }, []);
 
+  async function handleLogout() {
+    await supabase.auth.signOut();
+    window.location.href = "/login";
+  }
+
   if (loading) {
     return <div style={{ padding: "24px" }}>Cargando dashboard del propietario...</div>;
   }
 
   if (error) {
     return (
-      <div style={{ padding: "24px", color: "red", fontWeight: 600 }}>
-        {error}
+      <div style={{ padding: "24px", maxWidth: "900px", margin: "0 auto" }}>
+        <h1 style={{ fontSize: "32px", marginBottom: "16px" }}>
+          Dashboard Propietario
+        </h1>
+        <p style={{ color: "crimson", fontWeight: 600 }}>{error}</p>
+        <div style={{ marginTop: "16px" }}>
+          <a href="/login">Ir a login</a>
+        </div>
       </div>
     );
   }
 
   return (
     <div style={{ padding: "24px", maxWidth: "1000px", margin: "0 auto" }}>
-      <h1 style={{ fontSize: "32px", marginBottom: "24px" }}>
-        Dashboard Propietario
-      </h1>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: "12px",
+          flexWrap: "wrap",
+          marginBottom: "24px",
+        }}
+      >
+        <div>
+          <h1 style={{ fontSize: "32px", marginBottom: "8px" }}>
+            Dashboard Propietario
+          </h1>
+          <p style={{ margin: 0 }}>
+            Usuario: <strong>{appUser?.name}</strong> ({appUser?.email})
+          </p>
+        </div>
+
+        <button
+          onClick={handleLogout}
+          style={{
+            padding: "10px 14px",
+            borderRadius: "10px",
+            border: "1px solid #ddd",
+            background: "white",
+            cursor: "pointer",
+          }}
+        >
+          Cerrar sesión
+        </button>
+      </div>
 
       {properties.length === 0 ? (
         <div>No hay propiedades asignadas a este propietario.</div>
