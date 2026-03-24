@@ -25,7 +25,35 @@ export default function LoginPage() {
       return;
     }
 
-    window.location.href = "/perfil";
+    const { data: userProfile, error: profileError } = await supabase
+      .from("users")
+      .select("is_admin, is_owner, is_member")
+      .eq("email", email)
+      .single();
+
+    if (profileError || !userProfile) {
+      setMessage("No se encontró el perfil del usuario en la base de datos.");
+      setLoading(false);
+      return;
+    }
+
+    if (userProfile.is_admin) {
+      window.location.href = "/dashboard/propietario";
+      return;
+    }
+
+    if (userProfile.is_owner) {
+      window.location.href = "/dashboard/propietario";
+      return;
+    }
+
+    if (userProfile.is_member) {
+      window.location.href = "/perfil";
+      return;
+    }
+
+    setMessage("Tu usuario no tiene un rol asignado.");
+    setLoading(false);
   }
 
   return (
